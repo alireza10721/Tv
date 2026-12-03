@@ -1,11 +1,10 @@
-
-name: Build Online TV 2.1 APK
+name: Build Online TV 2.2.1 APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'OnlineTV_2.1_GitHub.zip'
+      - 'OnlineTV_2.2_GitHub.zip'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -14,37 +13,31 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
-
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
           node-version: 20
-
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
           accept-android-sdk-licenses: true
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
-
       - name: Extract Online TV project
         run: |
-          test -f OnlineTV_2.1_GitHub.zip
+          test -f OnlineTV_2.2_GitHub.zip
           mkdir -p project
-          unzip -o OnlineTV_2.1_GitHub.zip -d project
+          unzip -o OnlineTV_2.2_GitHub.zip -d project
           test -f project/index.html
           test -f project/assets/app-icon.png
           test -f project/assets/poster.jpg
-
       - name: Install Capacitor and prepare web assets
         working-directory: project
         run: |
@@ -53,13 +46,11 @@ jobs:
           cp index.html www/index.html
           cp -R assets/. www/assets/
           cp manifest.webmanifest www/manifest.webmanifest
-
       - name: Generate Android project
         working-directory: project
         run: |
           npx cap add android
           npx cap sync android
-
       - name: Apply Online TV launcher icon
         working-directory: project
         run: |
@@ -67,22 +58,19 @@ jobs:
             case "$folder" in
               *mipmap-anydpi-v26) continue ;;
             esac
-
             if [ -d "$folder" ]; then
               cp assets/app-icon.png "$folder/ic_launcher.png"
               cp assets/app-icon.png "$folder/ic_launcher_round.png"
             fi
           done
-
       - name: Build debug APK
         working-directory: project/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
-
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: Online-TV-2.1-APK
+          name: Online-TV-2.2.1-APK
           path: project/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
