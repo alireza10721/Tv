@@ -14,6 +14,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -63,16 +64,21 @@ jobs:
         working-directory: project
         run: |
           for folder in android/app/src/main/res/mipmap-*; do
+            case "$folder" in
+              *mipmap-anydpi-v26) continue ;;
+            esac
+
             if [ -d "$folder" ]; then
               cp assets/app-icon.png "$folder/ic_launcher.png"
               cp assets/app-icon.png "$folder/ic_launcher_round.png"
-              cp assets/app-icon.png "$folder/ic_launcher_foreground.png"
             fi
           done
 
       - name: Build debug APK
         working-directory: project/android
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
